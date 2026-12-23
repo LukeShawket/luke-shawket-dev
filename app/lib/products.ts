@@ -54,7 +54,7 @@ export async function getProducts(): Promise<Product[]> {
       facts: `${retlik.version ? `Version ${retlik.version} for` : "For"} 64-bit Windows 10 and 11. Free and open source.`,
       primary: { label: "Download for Windows", href: retlik.href },
       links: [
-        { label: "Retlik website", href: "https://lukeshawket.github.io/retlik/" },
+        { label: "Retlik website", href: "https://lukeshawket.github.io/retlik-site/" },
         { label: "Source code", href: RETLIK_REPO },
         { label: "Why I built it", href: "/blogs/easy-prep-python-data-automation" },
         { label: "Release post", href: "/blogs/retlik-first-release" },
