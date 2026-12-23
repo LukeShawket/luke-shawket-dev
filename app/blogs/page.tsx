@@ -7,9 +7,8 @@ import { BlogFeed } from "@/app/ui/blog-feed";
 
 // Explicit metadata for the Blogs page
 export const metadata: Metadata = {
-  title: {
-    absolute: "Blogs",
-  },
+  title: "Blogs",
+  alternates: { canonical: "/blogs" },
   description: "Long-form writing on code, technology, and everything in between.",
   
 };
@@ -60,7 +59,7 @@ export default async function BlogsPage() {
                   Latest Post
                 </span>
 
-                <div className="flex items-center gap-3 font-mono text-xs text-[var(--foreground)]/50">
+                <div className="flex items-center gap-3 font-mono text-xs text-[var(--foreground)]/75">
                   <span className="flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
                     {latestPost.date}

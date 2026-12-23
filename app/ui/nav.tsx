@@ -30,6 +30,15 @@ function FilledUser({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
+function FilledBox({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M3.4 6.3 12 11.2l8.6-4.9a1.5 1.5 0 0 0-.4-.3l-7.5-4.1a1.5 1.5 0 0 0-1.4 0L3.8 6a1.5 1.5 0 0 0-.4.3Z" />
+      <path d="M2.75 7.7v8.6c0 .54.3 1.04.77 1.3l7.73 4.3v-9.4l-8.5-4.8ZM12.75 21.9l7.73-4.3c.47-.26.77-.76.77-1.3V7.7l-8.5 4.8v9.4Z" />
+    </svg>
+  );
+}
+
 interface SliderStyle {
   left: number;
   width: number;
@@ -47,6 +56,7 @@ export function Nav() {
 
   const navLinks = [
     { name: 'Home', href: '/', icon: FilledHome, label: 'Home' },
+    { name: 'Products', href: '/products', icon: FilledBox, label: 'Products' },
     { name: 'Blogs', href: '/blogs', icon: FilledBlog, label: 'Blogs' },
     { name: 'About', href: '/about', icon: FilledUser, label: 'About' },
   ];

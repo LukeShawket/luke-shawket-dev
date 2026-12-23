@@ -84,7 +84,7 @@ export function BlogFeed({ posts }: BlogFeedProps) {
   return (
     <div className="space-y-3">
       {/* Subtle Top Controls Bar */}
-      <div className="flex items-center justify-between font-mono text-xs text-[var(--foreground)]/50 px-1 pb-1">
+      <div className="flex items-center justify-between font-mono text-xs text-[var(--foreground)]/75 px-1 pb-1">
         <span className="uppercase tracking-wider">
           All Articles ({filteredPosts.length})
         </span>
@@ -147,7 +147,7 @@ export function BlogFeed({ posts }: BlogFeedProps) {
         style={{ scrollBehavior: "smooth" }}
       >
         {filteredPosts.length === 0 ? (
-          <div className="py-12 text-center font-mono text-xs text-[var(--foreground)]/50">
+          <div className="py-12 text-center font-mono text-xs text-[var(--foreground)]/75">
             No articles found matching criteria.
           </div>
         ) : (
@@ -180,7 +180,7 @@ export function BlogFeed({ posts }: BlogFeedProps) {
                   </div>
 
                   {/* Date Metadata */}
-                  <div className="flex items-center gap-3 font-mono text-xs text-[var(--foreground)]/50">
+                  <div className="flex items-center gap-3 font-mono text-xs text-[var(--foreground)]/75">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
                       {post.date}

@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/app/ui/theme";
 import { Footer } from "@/app/ui/footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const literata = localFont({
+  variable: "--font-literata",
+  src: [
+    { path: "./fonts/literata-latin-opsz-normal.woff2", style: "normal", weight: "200 900" },
+    { path: "./fonts/literata-latin-opsz-italic.woff2", style: "italic", weight: "200 900" },
+  ],
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  src: "./fonts/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -20,7 +24,8 @@ export const metadata: Metadata = {
     default: "Luke Shawket | Developer",
     template: "%s | Luke Shawket",
   },
-  description: "Personal Website, projects, blogs, and experiments.",
+  description: "The personal website of Luke Shawket: blog posts, software and games.",
+  openGraph: { siteName: "Luke Shawket", type: "website", locale: "en_US" },
   verification: {
     google: "google6710fb3401ef1e29", // Extracted from your token
   },
@@ -38,7 +43,7 @@ export default function RootLayout({
       className="scroll-smooth overflow-x-hidden max-w-full"
     >
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen w-full max-w-full overflow-x-hidden font-sans antialiased bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--foreground)] selection:text-[var(--background)] transition-colors duration-200 flex flex-col justify-between`}
+        className={`${literata.variable} ${geistMono.variable} min-h-screen w-full max-w-full overflow-x-hidden font-sans antialiased bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--foreground)] selection:text-[var(--background)] transition-colors duration-200 flex flex-col justify-between`}
       >
         <ThemeProvider
           attribute="class"

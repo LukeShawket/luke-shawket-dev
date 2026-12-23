@@ -1,19 +1,54 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/app/ui/nav";
 import { ArrowUpRight, Star, GitFork, Tag, Terminal } from "lucide-react";
 import { getLatestPosts } from "@/app/lib/posts";
 import { getLatestProjects } from "@/app/lib/projects";
+import { getProducts } from "@/app/lib/products";
+import { ProductCard } from "@/app/ui/product-card";
+import { JsonLd } from "@/app/ui/json-ld";
+import { SITE_URL } from "@/app/lib/site";
 import Subscribe from "@/app/ui/subscribe";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const latestBlogs = await getLatestPosts(2);
   const latestProjects = await getLatestProjects(6);
+  const [featuredProduct] = await getProducts();
 
   return (
     <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
       <Nav />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              name: "Luke Shawket",
+              alternateName: "lukeshawket.com",
+              url: `${SITE_URL}/`,
+              publisher: { "@id": `${SITE_URL}/#luke` },
+            },
+            {
+              "@type": "Person",
+              "@id": `${SITE_URL}/#luke`,
+              name: "Luke Shawket",
+              url: `${SITE_URL}/`,
+              jobTitle: "Business Systems Analyst",
+              sameAs: [
+                "https://github.com/LukeShawket",
+                "https://www.linkedin.com/in/lukeshawket",
+                "https://pixelluke.itch.io/",
+              ],
+            },
+          ],
+        }}
+      />
 
       <main className="mx-auto max-w-4xl px-6 pt-16 pb-24">
         {/* HERO SECTION */}
@@ -50,14 +85,33 @@ export default async function Home() {
           </div>
 
           {/* Key Highlights */}
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-[var(--foreground)]/60">
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-[var(--foreground)]/75">
             <span>• Business Systems Analyst</span>
-            <span>• Python, SQL, C#, Jave Script, C++ &amp; HTML, CSS</span>
+            <span>• Python, SQL, C#, JavaScript, C++ &amp; HTML, CSS</span>
             <span>• B.S. Public Administration</span>
           </div>
 
           {/* Full-Width Subscribe Component */}
           <Subscribe />
+        </section>
+
+        {/* FEATURED PRODUCT */}
+        <section className="py-12 border-b border-[var(--foreground)]/15">
+          <div className="flex items-end justify-between">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--foreground)]">
+              Things You Can Use
+            </h2>
+            <Link
+              href="/products"
+              className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--foreground)] underline underline-offset-4 hover:opacity-70"
+            >
+              <span>All products</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+          <div className="mt-8">
+            <ProductCard product={featuredProduct} />
+          </div>
         </section>
 
         {/* LATEST BLOGS SECTION (VERTICAL STACK) */}
@@ -79,7 +133,7 @@ export default async function Home() {
 
           <div className="mt-8 space-y-4">
             {latestBlogs.length === 0 ? (
-              <p className="text-sm text-[var(--foreground)]/50">
+              <p className="text-sm text-[var(--foreground)]/75">
                 No articles published yet.
               </p>
             ) : (
@@ -107,7 +161,7 @@ export default async function Home() {
                       )}
                     </div>
 
-                    <div className="font-mono text-xs text-[var(--foreground)]/50">
+                    <div className="font-mono text-xs text-[var(--foreground)]/75">
                       <time>{blog.date}</time>
                     </div>
                   </div>
@@ -148,7 +202,7 @@ export default async function Home() {
 
           <div className="mt-8 space-y-4">
             {latestProjects.length === 0 ? (
-              <p className="text-sm text-[var(--foreground)]/50">
+              <p className="text-sm text-[var(--foreground)]/75">
                 No repositories found.
               </p>
             ) : (
@@ -166,7 +220,7 @@ export default async function Home() {
                       {project.category}
                     </span>
 
-                    <div className="flex items-center gap-4 font-mono text-xs text-[var(--foreground)]/50">
+                    <div className="flex items-center gap-4 font-mono text-xs text-[var(--foreground)]/75">
                       <span className="flex items-center gap-1">
                         <Star className="h-3.5 w-3.5" />
                         {project.stars}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
 import { Nav } from "@/app/ui/nav";
+import { JsonLd } from "@/app/ui/json-ld";
+import { SITE_URL, isoDate } from "@/app/lib/site";
 import { getAllPosts, getPostBySlug, slugify } from "@/app/lib/posts";
 import type { Metadata } from "next";
 
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 
   return {
     // Setting title explicitly per post keeps it clean in Google search results
-    title: `${post.title} | Luke Shawket`,
+    title: post.title, // the layout adds "| Luke Shawket"
     description: post.snippet || `Read ${post.title} on Luke Shawket's blog.`,
     alternates: {
       canonical: `https://lukeshawket.com/blogs/${post.slug}`,
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       description: post.snippet,
       url: `https://lukeshawket.com/blogs/${post.slug}`,
       type: "article",
-      publishedTime: post.date,
+      publishedTime: isoDate(post.date),
     },
   };
 }
@@ -131,9 +133,37 @@ export default async function BlogPostPage({ params }: PostPageProps) {
     notFound();
   }
 
+  const url = `${SITE_URL}/blogs/${post.slug}`;
+
   return (
     <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
       <Nav />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: post.snippet || undefined,
+              datePublished: isoDate(post.date),
+              keywords: post.tags.join(", ") || undefined,
+              url,
+              mainEntityOfPage: url,
+              author: { "@id": `${SITE_URL}/#luke` },
+              isPartOf: { "@id": `${SITE_URL}/#website` },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                { "@type": "ListItem", position: 2, name: "Blogs", item: `${SITE_URL}/blogs` },
+                { "@type": "ListItem", position: 3, name: post.title, item: url },
+              ],
+            },
+          ],
+        }}
+      />
 
       {/* Main Container */}
       <main className="mx-auto max-w-3xl px-6 pt-10 pb-32">
@@ -141,7 +171,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         <div className="mb-10">
           <Link
             href="/blogs"
-            className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]/60 transition-colors hover:text-[var(--foreground)]"
+            className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]/75 transition-colors hover:text-[var(--foreground)]"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             Back to all articles
@@ -175,7 +205,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </h1>
 
           {/* Date Metadata */}
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/50 pt-2">
+          <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75 pt-2">
             <Calendar className="h-4 w-4 text-[var(--foreground)]/70" />
             <span>{post.date}</span>
           </div>
@@ -193,7 +223,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           {post.content ? (
             <MDXRemote source={post.content} components={mdxComponents} />
           ) : (
-            <p className="text-sm text-[var(--foreground)]/50">
+            <p className="text-sm text-[var(--foreground)]/75">
               No content available for this article.
             </p>
           )}

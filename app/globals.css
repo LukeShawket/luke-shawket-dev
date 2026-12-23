@@ -1,21 +1,30 @@
 @import "tailwindcss";
 
+/* dark: follows the theme button, not only the system */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-literata), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
-  /* Warm, creamy light mocha */
-  --background: #F5E8D8;
-  --foreground: #1C1C1C;
+  /* The pale green of old striped printer paper, with dark green ink */
+  --background: #D3E4D3;
+  --foreground: #12302A;
 }
 
 .dark {
-  /* Deep, slate dark forest green */
+  /* Near-black, with the paper green as the text */
   --background: #1C1C1C;
-  --foreground: #F5E8D8;
+  --foreground: #D3E4D3;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-literata), Georgia, serif;
+  font-optical-sizing: auto;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 

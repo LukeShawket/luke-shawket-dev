@@ -16,6 +16,7 @@ import { getAboutWebsitePost } from "@/app/lib/posts";
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { canonical: "/about" },
   description: "Learn more about Luke Shawket, background, technical skills, and experience.",
 };
 
@@ -80,21 +81,21 @@ export default async function About() {
             {/* Quick Stats / Info Stack */}
             <div className="space-y-4">
               <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/60">
+                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
                   <MapPin className="h-4 w-4 text-[var(--foreground)]/70" /> Location
                 </div>
                 <div className="mt-1 font-semibold text-[var(--foreground)]">Grand Rapids, MI</div>
               </div>
 
               <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/60">
+                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
                   <GraduationCap className="h-4 w-4 text-[var(--foreground)]/70" /> Education
                 </div>
                 <div className="mt-1 font-semibold text-[var(--foreground)]">B.S. Public Administration</div>
               </div>
 
               <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/60">
+                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
                   <Cpu className="h-4 w-4 text-[var(--foreground)]/70" /> OS / Environment
                 </div>
                 <div className="mt-1 font-semibold text-[var(--foreground)]">Linux / Windows Dual-Boot</div>
@@ -117,7 +118,7 @@ export default async function About() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h3 className="text-lg font-bold text-[var(--foreground)]">{item.role}</h3>
-                  <span className="font-mono text-xs text-[var(--foreground)]/60 font-semibold">
+                  <span className="font-mono text-xs text-[var(--foreground)]/75 font-semibold">
                     {item.period}
                   </span>
                 </div>
@@ -171,7 +172,7 @@ export default async function About() {
                 <Globe className="h-4 w-4" /> SITE ARCHITECTURE
               </span>
               <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--foreground)]">About This Website</h3>
-              <p className="mt-2 text-sm font-mono text-[var(--foreground)]/50 leading-relaxed">
+              <p className="mt-2 text-sm font-mono text-[var(--foreground)]/75 leading-relaxed">
                 Post loading...
               </p>
             </div>

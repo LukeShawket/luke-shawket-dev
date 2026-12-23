@@ -11,8 +11,8 @@ export interface Project {
   topics: string[];
 }
 
-// Repositories you want to exclude (use exact GitHub repo names or lowercase)
-const IGNORED_REPOS = ["LukeShawket", "blogs", "images"];
+// Repositories you want to exclude (lowercase)
+const IGNORED_REPOS = ["lukeshawket", "blogs", "images"];
 
 /**
  * Fetches repositories from GitHub, sorted by most recently updated.

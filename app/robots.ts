@@ -1,22 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/app/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://lukeshawket.com';
-
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: [
-          '/$',         // Allows homepage
-          '/blogs',     // Allows main blog listing page
-          '/blogs/*',   // Allows all individual blog post articles
-        ],
-        disallow: [
-          '/*',         // Blocks Google from crawling every other page
-        ],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    // Everything is open. Google also needs the scripts and styles to see the pages as visitors do.
+    rules: [{ userAgent: '*', allow: '/' }],
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

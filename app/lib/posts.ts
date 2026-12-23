@@ -48,75 +48,86 @@ function fixImageUrls(content: string): string {
   return fixed;
 }
 
+// How long GitHub's answers are reused, in seconds. A new post shows up within this time.
+const REVALIDATE = 300;
+
+/**
+ * Loads every published post, newest first. Throws if GitHub doesn't answer, so that a post
+ * isn't reported as missing (404) to visitors and search engines when only GitHub had a problem.
+ */
+async function loadPosts(): Promise<BlogPost[]> {
+  const headers: HeadersInit = {
+    Accept: "application/vnd.github.v3+json",
+  };
+
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  const res = await fetch(
+    "https://api.github.com/repos/LukeShawket/blogs/git/trees/main?recursive=1",
+    {
+      headers,
+      next: { revalidate: REVALIDATE },
+    }
+  );
+
+  if (!res.ok) throw new Error(`GitHub posts API error: ${res.status}`);
+
+  const data = await res.json();
+  const tree: { path: string; type: string }[] = data.tree || [];
+
+  const markdownFiles = tree.filter((file) => {
+    const isFile = file.type === "blob";
+    const isMarkdown = file.path.endsWith(".mdx") || file.path.endsWith(".md");
+    const isReadme = file.path.toLowerCase().includes("readme");
+    return isFile && isMarkdown && !isReadme;
+  });
+
+  const posts: (BlogPost | null)[] = await Promise.all(
+    markdownFiles.map(async (file) => {
+      const rawUrl = `https://raw.githubusercontent.com/LukeShawket/blogs/main/${file.path}`;
+      const rawRes = await fetch(rawUrl, { next: { revalidate: REVALIDATE } });
+
+      if (!rawRes.ok) throw new Error(`Could not load ${file.path}: ${rawRes.status}`);
+
+      const rawContent = await rawRes.text();
+      const { data: frontmatter, content } = matter(rawContent);
+
+      const filename = file.path.split("/").pop() || file.path;
+      const rawSlug = frontmatter.slug || filename;
+
+      // Strip leading '#' from tags automatically
+      const rawTags = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
+      const cleanedTags = rawTags.map((tag: string) =>
+        String(tag).replace(/^#/, "").trim()
+      );
+
+      // Convert relative image URLs to raw GitHub URLs
+      const processedContent = content ? fixImageUrls(content) : undefined;
+
+      return {
+        title: frontmatter.title || "Untitled Post",
+        slug: slugify(rawSlug),
+        date: frontmatter.date ? String(frontmatter.date) : "Recent",
+        category: frontmatter.category || cleanedTags[0] || "General",
+        snippet: frontmatter.description || frontmatter.snippet || "",
+        tags: cleanedTags,
+        published: frontmatter.published !== false,
+        featured: Boolean(frontmatter.featured),
+        content: processedContent,
+      };
+    })
+  );
+
+  return posts
+    .filter((post): post is BlogPost => post !== null && post.published)
+    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+}
+
 export async function getAllPosts(): Promise<BlogPost[]> {
   try {
-    const headers: HeadersInit = {
-      Accept: "application/vnd.github.v3+json",
-    };
-
-    if (process.env.GITHUB_TOKEN) {
-      headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(
-      "https://api.github.com/repos/LukeShawket/blogs/git/trees/main?recursive=1",
-      {
-        headers,
-        cache: "no-store",
-      }
-    );
-
-    if (!res.ok) return [];
-
-    const data = await res.json();
-    const tree: { path: string; type: string }[] = data.tree || [];
-
-    const markdownFiles = tree.filter((file) => {
-      const isFile = file.type === "blob";
-      const isMarkdown = file.path.endsWith(".mdx") || file.path.endsWith(".md");
-      const isReadme = file.path.toLowerCase().includes("readme");
-      return isFile && isMarkdown && !isReadme;
-    });
-
-    const posts: (BlogPost | null)[] = await Promise.all(
-      markdownFiles.map(async (file) => {
-        const rawUrl = `https://raw.githubusercontent.com/LukeShawket/blogs/main/${file.path}`;
-        const rawRes = await fetch(rawUrl, { cache: "no-store" });
-
-        if (!rawRes.ok) return null;
-
-        const rawContent = await rawRes.text();
-        const { data: frontmatter, content } = matter(rawContent);
-
-        const filename = file.path.split("/").pop() || file.path;
-        const rawSlug = frontmatter.slug || filename;
-
-        // Strip leading '#' from tags automatically
-        const rawTags = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
-        const cleanedTags = rawTags.map((tag: string) =>
-          String(tag).replace(/^#/, "").trim()
-        );
-
-        // Convert relative image URLs to raw GitHub URLs
-        const processedContent = content ? fixImageUrls(content) : undefined;
-
-        return {
-          title: frontmatter.title || "Untitled Post",
-          slug: slugify(rawSlug),
-          date: frontmatter.date ? String(frontmatter.date) : "Recent",
-          category: frontmatter.category || cleanedTags[0] || "General",
-          snippet: frontmatter.description || frontmatter.snippet || "",
-          tags: cleanedTags,
-          published: frontmatter.published !== false,
-          featured: Boolean(frontmatter.featured),
-          content: processedContent,
-        };
-      })
-    );
-
-    return posts
-      .filter((post): post is BlogPost => post !== null && post.published)
-      .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+    return await loadPosts();
   } catch (error) {
     console.error("Error fetching posts from GitHub:", error);
     return [];
@@ -129,22 +140,21 @@ export async function getLatestPosts(limit: number = 10): Promise<BlogPost[]> {
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-  const posts = await getAllPosts();
+  const posts = await loadPosts();
   const targetSlug = slugify(slug);
   return posts.find((p) => p.slug === targetSlug) || null;
 }
 
 /**
- * Fetches the specific '01-26' / 'about-my-website' post dynamically
+ * Fetches the post about how this website was made
  */
 export async function getAboutWebsitePost(): Promise<BlogPost | null> {
   const posts = await getAllPosts();
   return (
     posts.find(
       (p) =>
-        p.slug === "01-26" ||
-        p.slug === "about-my-website" ||
-        p.title.toLowerCase().includes("about my website")
+        p.slug === "portfolio-web-development-nextjs" ||
+        /about (my|this) website/i.test(p.title)
     ) || null
   );
 }
