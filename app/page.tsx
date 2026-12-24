@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { getLatestPosts } from "@/app/lib/posts";
 import { getLatestProjects } from "@/app/lib/projects";
 import { getProducts } from "@/app/lib/products";
@@ -82,37 +81,17 @@ export default async function Home() {
       <section className="mt-20">
         <h2 className="text-xl font-semibold">Things you can use</h2>
 
-        <ul className="mt-5 space-y-8">
-          {products.map(({ name, description, primary, links, image }) => (
-            <li key={name} className={`flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8 ${image ? "lg:-mr-32" : ""}`}>
-              <div className="min-w-0 flex-1">
+        <ul className="mt-6 space-y-8">
+          {products.map(({ name, icon, tagline, primary }) => (
+            <li key={name} className="flex items-center gap-5">
+              <Image src={icon} alt="" width={64} height={64} className="size-16 shrink-0 rounded-[22%]" />
+              <div className="min-w-0">
                 <h3 className="font-medium">{name}</h3>
-                <p className="mt-0.5 leading-relaxed text-ink/70">{description}</p>
-                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+                <p className="text-ink/70">{tagline}</p>
+                <p className="mt-1">
                   <TextLink href={primary.href} className={`font-medium ${LINK}`}>{primary.label}</TextLink>
-                  <TextLink href={links[0].href}>{links[0].label}</TextLink>
                 </p>
               </div>
-              {/* Zoomed in on the query and its results, because the whole window is too small to read here */}
-              {image && (
-                <Link
-                  href="/products"
-                  aria-label={`See more of ${name}`}
-                  className="relative block aspect-[4/3] shrink-0 overflow-hidden rounded-lg ring-1 ring-ink/10 sm:mt-1.5 sm:w-72 lg:w-96"
-                >
-                  {(["light", "dark"] as const).map((theme) => (
-                    <Image
-                      key={theme}
-                      src={image[theme]}
-                      alt={image.alt}
-                      width={image.width}
-                      height={image.height}
-                      sizes="683px"
-                      className={`absolute top-[-20.2%] left-[-42.4%] h-auto w-[177.8%] max-w-none ${theme === "light" ? "dark:hidden" : "hidden dark:block"}`}
-                    />
-                  ))}
-                </Link>
-              )}
             </li>
           ))}
         </ul>

@@ -5,6 +5,7 @@ export interface ProductLink {
 
 export interface Product {
   name: string;
+  icon: string; // square, at least 128px
   tagline: string;
   description: string;
   facts: string; // what someone needs to know before getting it
@@ -48,6 +49,7 @@ export async function getProducts(): Promise<Product[]> {
   return [
     {
       name: "Retlik",
+      icon: "/products/retlik-icon.png",
       tagline: "Query your files like a database.",
       description:
         "A free desktop app for working with data. Open CSV, Excel, JSON and Parquet files as tables, clean them with 14 built-in tools, query them with SQL and connect to your live databases. No coding needed, and you can add your own tools as plugins.",
@@ -69,6 +71,7 @@ export async function getProducts(): Promise<Product[]> {
     },
     {
       name: "Leap Lad",
+      icon: "/products/leap-lad-icon.png",
       tagline: "A game you can play right in your browser.",
       description: "One of the games I made, playable on itch.io. Nothing to install.",
       facts: "Runs in the browser. Free.",
