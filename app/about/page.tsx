@@ -39,7 +39,7 @@ export default async function About() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16 xl:pt-24">
+    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16">
       <h1 className="text-3xl font-semibold tracking-tight">About me</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed">
         Hi! I&apos;m Luke Shawket, a Uyghur based in the US. By day, I work as a Business Systems Analyst,

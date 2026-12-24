@@ -18,7 +18,7 @@ export default async function BlogsPage() {
   const [latestPost, ...olderPosts] = posts;
 
   return (
-    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16 xl:pt-24">
+    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16">
       <h1 className="text-3xl font-semibold tracking-tight">Blogs</h1>
 
       {!latestPost && <p className="mt-4 text-ink/70">No posts to show right now.</p>}

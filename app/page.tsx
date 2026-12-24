@@ -39,7 +39,7 @@ export default async function Home() {
   const repos = projects.filter((project) => !products.some((product) => product.name === project.title)).slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-2xl px-2 pt-10 pb-20 sm:pt-16 xl:pt-24">
+    <div className="mx-auto max-w-2xl px-2 pt-10 pb-20 sm:pt-16">
       <JsonLd
         data={{
           "@context": "https://schema.org",

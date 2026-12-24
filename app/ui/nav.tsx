@@ -46,7 +46,7 @@ const LINKS = [
   { name: 'About', href: '/about', icon: FilledUser },
 ];
 
-/** At the top of the page on small screens, and at the side from xl on. */
+/** Floats at the top of the page. */
 export function Nav() {
   const pathname = usePathname();
   // The link that was just clicked, so that the highlight moves before the next page has loaded
@@ -61,9 +61,9 @@ export function Nav() {
   }
 
   return (
-    <aside className="fixed top-4 left-1/2 z-50 -translate-x-1/2 xl:top-1/2 xl:left-24 xl:translate-x-0 xl:-translate-y-1/2">
-      <div className="flex items-center gap-1 rounded-2xl bg-paper/90 p-1 ring-1 ring-ink/10 backdrop-blur-md xl:flex-col xl:bg-transparent xl:ring-0 xl:backdrop-blur-none">
-        <nav aria-label="Main" className="relative flex gap-1 xl:flex-col">
+    <aside className="fixed top-4 left-1/2 z-50 -translate-x-1/2">
+      <div className="flex items-center gap-1 rounded-2xl bg-paper/90 p-1 ring-1 ring-ink/10 backdrop-blur-md">
+        <nav aria-label="Main" className="relative flex gap-1">
           <span
             aria-hidden="true"
             data-move={blob.move}
@@ -86,10 +86,10 @@ export function Nav() {
                 <span className="transition-transform duration-300 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-hover:scale-112 group-active:scale-80 motion-reduce:transition-none">
                   <Icon className={`size-5 ${isActive && blob.move ? 'nav-hop' : ''}`} />
                 </span>
-                {/* The name slides out beside the icon */}
+                {/* The name drops down below the icon */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-full ml-2 hidden origin-left -translate-x-2 scale-90 text-sm text-ink/70 opacity-0 transition duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none xl:block"
+                  className="pointer-events-none absolute top-full left-1/2 mt-2 hidden origin-top -translate-x-1/2 -translate-y-2 scale-90 rounded-lg bg-paper/90 px-2 py-0.5 text-sm text-ink/70 opacity-0 transition duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none md:block"
                 >
                   {name}
                 </span>

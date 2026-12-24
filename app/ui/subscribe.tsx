@@ -2,17 +2,29 @@
 
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { subscribe, type SubscribeResult } from "@/app/lib/subscribe-action";
+
+const messages: Record<SubscribeResult, string> = {
+  subscribed: "You're on the list. Thanks for subscribing!",
+  invalid: "That email address doesn't look right.",
+  error: "Something went wrong. Please try again later.",
+};
 
 export default function Subscribe() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "subscribed" | "notice">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | SubscribeResult>("idle");
 
   const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValidEmail) return;
-    setStatus("notice");
+    if (!isValidEmail || status === "sending") return;
+    setStatus("sending");
+    try {
+      setStatus(await subscribe(email));
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -21,7 +33,9 @@ export default function Subscribe() {
         <input
           type="email"
           placeholder="Subscribe via email..."
+          aria-label="Email address"
           value={email}
+          readOnly={status === "sending"}
           onChange={(e) => {
             setEmail(e.target.value);
             if (status !== "idle") setStatus("idle");
@@ -32,7 +46,7 @@ export default function Subscribe() {
         {/* Animated Inline Button Indicator */}
         <button
           type="submit"
-          disabled={!isValidEmail}
+          disabled={!isValidEmail || status === "sending"}
           aria-label="Submit Email Subscription"
           className={`absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 ${
             isValidEmail
@@ -49,9 +63,9 @@ export default function Subscribe() {
       </form>
 
       {/* Status Notice Message */}
-      {status === "notice" && (
-        <p className="mt-2.5 font-mono text-xs text-[var(--foreground)]/70 flex items-center gap-1.5 px-2">
-          <span>ℹ️</span> Subscriptions paused while mail server is being built.
+      {status !== "idle" && status !== "sending" && (
+        <p role="status" className="mt-2.5 px-2 font-mono text-xs text-[var(--foreground)]/70">
+          {messages[status]}
         </p>
       )}
     </div>
