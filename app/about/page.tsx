@@ -1,17 +1,5 @@
 import { Metadata } from "next";
-import Link from "next/link";
-import { Nav } from "@/app/ui/nav";
-import { 
-  Briefcase, 
-  GraduationCap, 
-  ArrowUpRight, 
-  Sparkles,
-  MapPin,
-  Cpu,
-  FileText,
-  Globe,
-  Mail
-} from "lucide-react";
+import { LINK, TextLink } from "@/app/ui/text-link";
 import { getAboutWebsitePost } from "@/app/lib/posts";
 
 export const metadata: Metadata = {
@@ -44,185 +32,88 @@ export default async function About() {
     },
   ];
 
+  const facts = [
+    { label: "Location", value: "Grand Rapids, MI" },
+    { label: "Education", value: "B.S. Public Administration" },
+    { label: "OS / Environment", value: "Linux / Windows Dual-Boot" },
+  ];
+
   return (
-    <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
-      <Nav />
+    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16 xl:pt-24">
+      <h1 className="text-3xl font-semibold tracking-tight">About me</h1>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed">
+        Hi! I&apos;m Luke Shawket, a Uyghur based in the US. By day, I work as a Business Systems Analyst,
+        spending most of my time working with data, ERP systems, and user workflows.
+        Outside of my day job, I&apos;m still usually surrounded by code, building personal programming projects,
+        tinkering with data and coding for fun.
+      </p>
 
-      <main className="mx-auto max-w-5xl px-6 pt-16 pb-24">
-        {/* HEADER SECTION */}
-        <section className="relative pb-12 sm:pb-16 border-b border-[var(--foreground)]/15">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl leading-[1.1] text-[var(--foreground)]">
-            About Me
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-[var(--foreground)]/70 sm:text-xl leading-relaxed font-medium">
-            Hi! I&apos;m Luke Shawket, a Uyghur based in the US. By day, I work as a Business Systems Analyst, 
-            spending most of my time working with data, ERP systems, and user workflows. 
-            Outside of my day job, I&apos;m still usually surrounded by code, building personal programming projects, 
-            tinkering with data and coding for fun.
-          </p>
-        </section>
-
-        {/* BIO & QUICK FACTS SECTION */}
-        <section className="py-12 border-b border-[var(--foreground)]/15">
-          <div className="grid gap-8 sm:grid-cols-3">
-            {/* Bio Card */}
-            <div className="sm:col-span-2 rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-8">
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">Work</h2>
-              <div className="mt-4 space-y-4 text-[var(--foreground)]/80 leading-relaxed text-base">
-                <p>
-                  I specialize in enterprise system support and optimization, primarily working with ERP platforms to resolve user issues, querying messy databases, building reports, streamlining business workflows, and training teams on best practices.
-                </p>
-                <p>
-                  Outside of work, I love experimenting with new tools and tech, building software and games, and exploring machine learning and web development.
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Stats / Info Stack */}
-            <div className="space-y-4">
-              <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
-                  <MapPin className="h-4 w-4 text-[var(--foreground)]/70" /> Location
-                </div>
-                <div className="mt-1 font-semibold text-[var(--foreground)]">Grand Rapids, MI</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
-                  <GraduationCap className="h-4 w-4 text-[var(--foreground)]/70" /> Education
-                </div>
-                <div className="mt-1 font-semibold text-[var(--foreground)]">B.S. Public Administration</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75">
-                  <Cpu className="h-4 w-4 text-[var(--foreground)]/70" /> OS / Environment
-                </div>
-                <div className="mt-1 font-semibold text-[var(--foreground)]">Linux / Windows Dual-Boot</div>
-              </div>
-            </div>
+      <section className="mt-16 grid gap-10 sm:grid-cols-3">
+        <div className="sm:col-span-2">
+          <h2 className="text-xl font-semibold">Work</h2>
+          <div className="mt-4 space-y-4 leading-relaxed text-ink/80">
+            <p>
+              I specialize in enterprise system support and optimization, primarily working with ERP platforms to resolve user issues, querying messy databases, building reports, streamlining business workflows, and training teams on best practices.
+            </p>
+            <p>
+              Outside of work, I love experimenting with new tools and tech, building software and games, and exploring machine learning and web development.
+            </p>
           </div>
-        </section>
+        </div>
+        <dl className="space-y-5 sm:pt-1">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-sm text-ink/70">{fact.label}</dt>
+              <dd className="mt-0.5">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-        {/* EXPERIENCE / CAREER SECTION */}
-        <section className="py-12 border-b border-[var(--foreground)]/15">
-          <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--foreground)]">
-            Experience
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">Experience</h2>
+        <div className="mt-6 space-y-8">
+          {experience.map((item) => (
+            <div key={item.role}>
+              <div className="flex items-baseline justify-between gap-6">
+                <h3 className="text-lg font-medium">{item.role}</h3>
+                <span className="shrink-0 text-sm text-ink/70">{item.period}</span>
+              </div>
+              <p className="mt-1 leading-relaxed text-ink/80">{item.description}</p>
+              <p className="mt-1.5 text-sm text-ink/70">{item.tags.join(", ")}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-16 grid gap-10 sm:grid-cols-2">
+        {aboutPost && (
+          <div>
+            <h2 className="text-lg font-medium">
+              <TextLink href={`/blogs/${aboutPost.slug}`}>{aboutPost.title}</TextLink>
+            </h2>
+            <p className="mt-2 leading-relaxed text-ink/80">
+              {aboutPost.snippet || "Read the write-up on how, why, and when this site was built."}
+            </p>
+          </div>
+        )}
+        <div>
+          <h2 className="text-lg font-medium">
+            <TextLink href="/Luke%20Shawket.pdf">Resume (PDF)</TextLink>
           </h2>
-
-          <div className="mt-8 space-y-4">
-            {experience.map((item) => (
-              <div
-                key={item.role}
-                className="rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-6"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <h3 className="text-lg font-bold text-[var(--foreground)]">{item.role}</h3>
-                  <span className="font-mono text-xs text-[var(--foreground)]/75 font-semibold">
-                    {item.period}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-[var(--foreground)]/70 leading-relaxed">
-                  {item.description}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {item.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md bg-[var(--foreground)]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)]/80"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ABOUT THIS SITE & RESUME LINKS */}
-        <section className="py-12 border-b border-[var(--foreground)]/15 grid gap-6 sm:grid-cols-2">
-          {/* Dynamic "About This Website" Card */}
-          {aboutPost ? (
-            <Link
-              href={`/blogs/${aboutPost.slug}`}
-              className="group relative flex flex-col justify-between rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-7 transition-all duration-200 hover:border-[var(--foreground)]/40 hover:bg-[var(--foreground)]/[0.05]"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--foreground)]/70">
-                    <Globe className="h-4 w-4" /> SITE ARCHITECTURE
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--foreground)]/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--foreground)]" />
-                </div>
-                <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--foreground)] group-hover:underline">
-                  {aboutPost.title}
-                </h3>
-                <p className="mt-2 text-sm text-[var(--foreground)]/70 leading-relaxed line-clamp-2">
-                  {aboutPost.snippet || "Read the write-up on how, why, and when this site was built."}
-                </p>
-              </div>
-              <div className="mt-6 font-mono text-xs font-semibold text-[var(--foreground)] underline underline-offset-4">
-                Read article &rarr;
-              </div>
-            </Link>
-          ) : (
-            <div className="rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-7">
-              <span className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--foreground)]/70">
-                <Globe className="h-4 w-4" /> SITE ARCHITECTURE
-              </span>
-              <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--foreground)]">About This Website</h3>
-              <p className="mt-2 text-sm font-mono text-[var(--foreground)]/75 leading-relaxed">
-                Post loading...
-              </p>
-            </div>
-          )}
-
-          {/* Resume Link */}
-          <a
-            href="/Luke%20Shawket.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative flex flex-col justify-between rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-7 transition-all duration-200 hover:border-[var(--foreground)]/40 hover:bg-[var(--foreground)]/[0.05]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 font-mono text-xs font-semibold text-[var(--foreground)]/70">
-                  <FileText className="h-4 w-4" /> CURRICULUM VITAE
-                </span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--foreground)]/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--foreground)]" />
-              </div>
-              <h3 className="mt-4 text-xl font-bold tracking-tight text-[var(--foreground)] group-hover:underline">
-                View Resume
-              </h3>
-              <p className="mt-2 text-sm text-[var(--foreground)]/70 leading-relaxed">
-                Download or view my full professional background, skill set, and work experience.
-              </p>
-            </div>
-            <div className="mt-6 font-mono text-xs font-semibold text-[var(--foreground)] underline underline-offset-4">
-              Open PDF &rarr;
-            </div>
-          </a>
-        </section>
-
-        {/* GET IN TOUCH CTA */}
-        <section className="mt-12 rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-8 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">Let&apos;s Connect</h2>
-          <p className="mt-2 text-sm text-[var(--foreground)]/70 max-w-md mx-auto">
-            Interested in discussing systems, data automation, or game development projects?
+          <p className="mt-2 leading-relaxed text-ink/80">
+            My full professional background, skill set, and work experience.
           </p>
-          <div className="mt-6 flex justify-center gap-4">
-            <a
-              href="mailto:lukeshawket@outlook.com"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--foreground)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90"
-            >
-              <Mail className="h-4 w-4" />
-              <span>Send Email</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
+
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">Let&apos;s connect</h2>
+        <p className="mt-4 leading-relaxed text-ink/80">
+          Interested in discussing systems, data automation, or game development projects?{" "}
+          <a href="mailto:lukeshawket@outlook.com" className={LINK}>Send me an email</a>.
+        </p>
+      </section>
     </div>
   );
 }

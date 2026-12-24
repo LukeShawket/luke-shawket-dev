@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Nav } from "@/app/ui/nav";
 import { ProductCard } from "@/app/ui/product-card";
 import { getProducts } from "@/app/lib/products";
 
@@ -15,23 +14,15 @@ export default async function ProductsPage() {
   const products = await getProducts();
 
   return (
-    <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
-      <Nav />
+    <div className="mx-auto max-w-4xl px-2 pt-10 pb-20 sm:px-6 sm:pt-16 xl:pt-24">
+      <h1 className="text-3xl font-semibold tracking-tight">Products</h1>
+      <p className="mt-4 text-lg">Finished things I made that you can use today.</p>
 
-      <main className="mx-auto max-w-4xl px-6 pt-16 pb-24">
-        <section className="space-y-4 border-b border-[var(--foreground)]/15 pb-10">
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Products</h1>
-          <p className="max-w-2xl text-lg text-[var(--foreground)]/80">
-            Finished things I made that you can use today.
-          </p>
-        </section>
-
-        <section className="mt-12 space-y-10">
-          {products.map((product) => (
-            <ProductCard key={product.name} product={product} />
-          ))}
-        </section>
-      </main>
+      <section className="mt-12 space-y-16">
+        {products.map((product) => (
+          <ProductCard key={product.name} product={product} />
+        ))}
+      </section>
     </div>
   );
 }

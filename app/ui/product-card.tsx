@@ -1,62 +1,35 @@
 import Image from "next/image";
-import Link from "next/link";
-import type { Product, ProductLink } from "@/app/lib/products";
-
-function TextLink({ link }: { link: ProductLink }) {
-  const className =
-    "underline decoration-[var(--foreground)]/40 underline-offset-4 transition-colors hover:decoration-[var(--foreground)]";
-  return link.href.startsWith("/") ? (
-    <Link href={link.href} className={className}>
-      {link.label}
-    </Link>
-  ) : (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
-      {link.label}
-    </a>
-  );
-}
+import type { Product } from "@/app/lib/products";
+import { LINK, TextLink } from "@/app/ui/text-link";
 
 export function ProductCard({ product }: { product: Product }) {
   const { image } = product;
   return (
-    <article className="overflow-hidden rounded-2xl border border-[var(--foreground)]/20">
+    <article>
       {image && (
-        <div className="border-b border-[var(--foreground)]/20">
-          <Image
-            src={image.light}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            className="block h-auto w-full dark:hidden"
-          />
-          <Image
-            src={image.dark}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            className="hidden h-auto w-full dark:block"
-          />
-        </div>
-      )}
-      <div className="p-6 sm:p-8">
-        <h3 className="text-2xl font-bold tracking-tight">{product.name}</h3>
-        <p className="mt-1 text-lg">{product.tagline}</p>
-        <p className="mt-4 max-w-2xl leading-relaxed text-[var(--foreground)]/80">
-          {product.description}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a
-            href={product.primary.href}
-            className="inline-flex rounded-full bg-[var(--foreground)] px-6 py-3 font-semibold text-[var(--background)] transition-opacity hover:opacity-85"
-          >
-            {product.primary.label}
-          </a>
-          {product.links.map((link) => (
-            <TextLink key={link.href} link={link} />
+        <div className="mb-6 overflow-hidden rounded-lg shadow-lg shadow-black/5 ring-1 ring-ink/10">
+          {(["light", "dark"] as const).map((theme) => (
+            <Image
+              key={theme}
+              src={image[theme]}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              sizes="(min-width: 850px) 800px, 100vw"
+              className={`h-auto w-full ${theme === "light" ? "block dark:hidden" : "hidden dark:block"}`}
+            />
           ))}
         </div>
-        <p className="mt-5 text-sm text-[var(--foreground)]/75">{product.facts}</p>
-      </div>
+      )}
+      <h3 className="text-lg font-semibold">{product.name}</h3>
+      <p className="mt-1 leading-relaxed text-ink/80">{product.description}</p>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        <TextLink href={product.primary.href} className={`font-medium ${LINK}`}>{product.primary.label}</TextLink>
+        {product.links.map((link) => (
+          <TextLink key={link.href} href={link.href}>{link.label}</TextLink>
+        ))}
+      </p>
+      <p className="mt-3 text-sm text-ink/70">{product.facts}</p>
     </article>
   );
 }

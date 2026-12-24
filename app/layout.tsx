@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/app/ui/theme";
+import { Nav } from "@/app/ui/nav";
 import { Footer } from "@/app/ui/footer";
 import "./globals.css";
 
@@ -51,9 +52,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <Nav />
           <div className="flex-1 w-full max-w-full overflow-x-hidden">
-            {/* pt-20 on mobile gives room for top floating nav; sm:pt-0 leaves desktop layout as-is */}
-            <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-20 sm:pt-0">
+            {/* pt-20 gives room for the floating nav while it is at the top; from xl on it is at the side */}
+            <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-20 xl:pt-0">
               {children}
             </main>
           </div>

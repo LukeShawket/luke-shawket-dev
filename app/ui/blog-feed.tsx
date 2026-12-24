@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Calendar, X } from "lucide-react";
+import { X } from "lucide-react";
 import { BlogPost } from "@/app/lib/posts";
 
 interface BlogFeedProps {
@@ -10,7 +10,6 @@ interface BlogFeedProps {
 }
 
 export function BlogFeed({ posts }: BlogFeedProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedYear, setSelectedYear] = useState<string>("ALL");
   const [selectedTag, setSelectedTag] = useState<string>("ALL");
 
@@ -45,49 +44,13 @@ export function BlogFeed({ posts }: BlogFeedProps) {
     });
   }, [posts, selectedYear, selectedTag]);
 
-  const handleScroll = () => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const items = container.querySelectorAll<HTMLElement>(".blog-card-item");
-    const containerCenter =
-      container.getBoundingClientRect().top + container.clientHeight / 2;
-
-    items.forEach((item) => {
-      const itemRect = item.getBoundingClientRect();
-      const itemCenter = itemRect.top + itemRect.height / 2;
-      const distanceFromCenter = Math.abs(containerCenter - itemCenter);
-      const maxDistance = container.clientHeight / 2;
-
-      const scale = Math.max(
-        0.92,
-        1 - Math.pow(distanceFromCenter / maxDistance, 1.5) * 0.08
-      );
-      const opacity = Math.max(
-        0.4,
-        1 - Math.pow(distanceFromCenter / maxDistance, 2) * 0.6
-      );
-
-      item.style.transform = `scale(${scale})`;
-      item.style.opacity = `${opacity}`;
-    });
-  };
-
-  useEffect(() => {
-    handleScroll();
-    window.addEventListener("resize", handleScroll);
-    return () => window.removeEventListener("resize", handleScroll);
-  }, [filteredPosts]);
-
   const hasActiveFilter = selectedYear !== "ALL" || selectedTag !== "ALL";
 
   return (
     <div className="space-y-3">
       {/* Subtle Top Controls Bar */}
-      <div className="flex items-center justify-between font-mono text-xs text-[var(--foreground)]/75 px-1 pb-1">
-        <span className="uppercase tracking-wider">
-          All Articles ({filteredPosts.length})
-        </span>
+      <div className="flex items-center justify-between text-sm text-ink/70">
+        <h2 className="shrink-0 text-xl font-semibold text-ink">More posts</h2>
 
         {/* Filters Top-Right Corner */}
         <div className="flex items-center gap-2">
@@ -108,9 +71,10 @@ export function BlogFeed({ posts }: BlogFeedProps) {
           {/* Year Dropdown */}
           {availableYears.length > 0 && (
             <select
+              aria-label="Filter by year"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="rounded-lg border border-[var(--foreground)]/15 bg-[var(--background)] px-2 py-1 text-xs text-[var(--foreground)]/80 focus:border-[var(--foreground)]/40 focus:outline-none cursor-pointer"
+              className="max-w-24 cursor-pointer sm:max-w-36 bg-paper py-1 text-ink/70 hover:text-ink"
             >
               <option value="ALL">Year: All</option>
               {availableYears.map((year) => (
@@ -124,9 +88,10 @@ export function BlogFeed({ posts }: BlogFeedProps) {
           {/* Tag Dropdown */}
           {availableTags.length > 0 && (
             <select
+              aria-label="Filter by tag"
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value)}
-              className="rounded-lg border border-[var(--foreground)]/15 bg-[var(--background)] px-2 py-1 text-xs text-[var(--foreground)]/80 focus:border-[var(--foreground)]/40 focus:outline-none cursor-pointer"
+              className="max-w-24 cursor-pointer sm:max-w-36 bg-paper py-1 text-ink/70 hover:text-ink"
             >
               <option value="ALL">Tag: All</option>
               {availableTags.map((tag) => (
@@ -139,69 +104,30 @@ export function BlogFeed({ posts }: BlogFeedProps) {
         </div>
       </div>
 
-      {/* Scrollable Feed Container */}
+      {/* Scrolls on its own, so the page stays short however many posts there are */}
       <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        className="max-h-[560px] overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden divide-y divide-[var(--foreground)]/10 border-t border-b border-[var(--foreground)]/15 py-2"
-        style={{ scrollBehavior: "smooth" }}
+        tabIndex={0}
+        role="region"
+        aria-label="More posts"
+        className="max-h-80 overflow-y-auto border-y border-ink/10 pr-4 [scrollbar-color:color-mix(in_srgb,var(--foreground)_25%,transparent)_transparent] [scrollbar-width:thin]"
       >
-        {filteredPosts.length === 0 ? (
-          <div className="py-12 text-center font-mono text-xs text-[var(--foreground)]/75">
-            No articles found matching criteria.
-          </div>
-        ) : (
-          filteredPosts.map((post, idx) => (
-            <div
-              key={`${post.slug}-${idx}`}
-              className="blog-card-item py-5 px-2 transition-all duration-200 ease-out origin-center flex flex-col justify-center"
-            >
-              <Link
-                href={`/blogs/${post.slug}`}
-                className="group block transition-colors"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  {/* Category / Tags Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {post.tags && post.tags.length > 0 ? (
-                      post.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-md bg-[var(--foreground)]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)]/80"
-                        >
-                          {tag}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="font-mono text-xs font-semibold text-[var(--foreground)]/70">
-                        {post.category}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Date Metadata */}
-                  <div className="flex items-center gap-3 font-mono text-xs text-[var(--foreground)]/75">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {post.date}
-                    </span>
-                  </div>
-                </div>
-
-                <h3 className="mt-2 text-xl font-bold tracking-tight text-[var(--foreground)] group-hover:underline flex items-center justify-between">
-                  <span>{post.title}</span>
-                  <ArrowUpRight className="h-4 w-4 opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-[var(--foreground)]" />
-                </h3>
-
-                {post.snippet && (
-                  <p className="mt-1.5 text-sm text-[var(--foreground)]/70 leading-relaxed line-clamp-2">
-                    {post.snippet}
-                  </p>
-                )}
+        {filteredPosts.length === 0 && <p className="py-6 text-ink/70">No posts match these filters.</p>}
+        <ul>
+          {filteredPosts.map((post) => (
+            <li key={post.slug}>
+              <Link href={`/blogs/${post.slug}`} className="group block py-3">
+                <span className="flex items-baseline justify-between gap-6">
+                  <h3 className="font-medium underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-ink/40">
+                    {post.title}
+                  </h3>
+                  <time className="shrink-0 text-sm text-ink/70">{post.date}</time>
+                </span>
+                {post.snippet && <p className="mt-0.5 line-clamp-2 text-ink/70">{post.snippet}</p>}
+                <p className="mt-0.5 text-sm text-ink/70">{post.tags.join(", ") || post.category}</p>
               </Link>
-            </div>
-          ))
-        )}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

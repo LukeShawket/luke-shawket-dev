@@ -6,18 +6,20 @@
 @theme inline {
   --font-sans: var(--font-literata), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-paper: var(--background);
+  --color-ink: var(--foreground);
 }
 
 :root {
-  /* The pale green of old striped printer paper, with dark green ink */
-  --background: #D3E4D3;
-  --foreground: #12302A;
+  /* A light, bright grey with soft charcoal text */
+  --background: #F2F3F4;
+  --foreground: #2A2D31;
 }
 
 .dark {
-  /* Near-black, with the paper green as the text */
-  --background: #1C1C1C;
-  --foreground: #D3E4D3;
+  /* Soft charcoal, with light grey text */
+  --background: #1E1F21;
+  --foreground: #DCDEE0;
 }
 
 body {
@@ -26,6 +28,43 @@ body {
   font-family: var(--font-literata), Georgia, serif;
   font-optical-sizing: auto;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Nav: the highlight behind the current page. Its front edge springs ahead and its back edge
+   catches up, so it stretches like jelly. Every link is 2.75rem long, with 0.25rem between them. */
+.nav-blob {
+  --start: calc(var(--index) * 3rem);
+  --end: calc((var(--count) - 1 - var(--index)) * 3rem);
+  --front: 0.4s cubic-bezier(0.3, 1.35, 0.5, 1);
+  --back: 0.55s cubic-bezier(0.5, 1.3, 0.4, 1) 0.07s;
+  position: absolute;
+  inset: 0 var(--end) 0 var(--start);
+  transition: left var(--back), right var(--front), top var(--back), bottom var(--front), opacity 0.2s;
+}
+.nav-blob[data-move="back"] {
+  transition: left var(--front), right var(--back), top var(--front), bottom var(--back), opacity 0.2s;
+}
+@media (width >= 80rem) {
+  .nav-blob { inset: var(--start) 0 var(--end) 0; }
+}
+
+.nav-hop { animation: nav-hop 0.6s 0.08s ease-out; }
+.nav-turn { animation: nav-turn 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+@keyframes nav-hop {
+  20% { transform: scale(1.22, 0.72) translateY(3px); }
+  45% { transform: scale(0.88, 1.16) translateY(-5px); }
+  68% { transform: scale(1.1, 0.9) translateY(1px); }
+  85% { transform: scale(0.97, 1.04); }
+}
+
+@keyframes nav-turn {
+  from { transform: rotate(-120deg) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-blob, .nav-blob[data-move="back"] { transition: none; }
+  .nav-hop, .nav-turn { animation: none; }
 }
 
 /* Smooth View Transitions for theme switching */

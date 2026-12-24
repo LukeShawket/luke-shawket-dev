@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Nav } from "@/app/ui/nav";
-import { ArrowUpRight, Star, GitFork, Tag, Terminal } from "lucide-react";
 import { getLatestPosts } from "@/app/lib/posts";
 import { getLatestProjects } from "@/app/lib/projects";
 import { getProducts } from "@/app/lib/products";
-import { ProductCard } from "@/app/ui/product-card";
+import { LINK, TextLink } from "@/app/ui/text-link";
 import { JsonLd } from "@/app/ui/json-ld";
 import { SITE_URL } from "@/app/lib/site";
 import Subscribe from "@/app/ui/subscribe";
@@ -14,14 +13,34 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const dynamic = "force-dynamic";
 
+/** A quiet list row: a title with a small note beside it, and a line of text below. */
+function Row({ href, title, note, text }: { href: string; title: string; note: string; text: string }) {
+  return (
+    <li>
+      <TextLink href={href} className="group block py-3">
+        <span className="flex items-baseline justify-between gap-6">
+          <span className="font-medium underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-ink/40">
+            {title}
+          </span>
+          <span className="shrink-0 text-sm text-ink/70">{note}</span>
+        </span>
+        {text && <span className="mt-0.5 line-clamp-2 block text-ink/70">{text}</span>}
+      </TextLink>
+    </li>
+  );
+}
+
 export default async function Home() {
-  const latestBlogs = await getLatestPosts(2);
-  const latestProjects = await getLatestProjects(6);
-  const [featuredProduct] = await getProducts();
+  const [posts, projects, products] = await Promise.all([
+    getLatestPosts(3),
+    getLatestProjects(10),
+    getProducts(),
+  ]);
+  // Repositories of products are already shown above
+  const repos = projects.filter((project) => !products.some((product) => product.name === project.title)).slice(0, 3);
 
   return (
-    <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
-      <Nav />
+    <div className="mx-auto max-w-2xl px-2 pt-10 pb-20 sm:pt-16 xl:pt-24">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -50,204 +69,81 @@ export default async function Home() {
         }}
       />
 
-      <main className="mx-auto max-w-4xl px-6 pt-16 pb-24">
-        {/* HERO SECTION */}
-        <section className="relative flex flex-col justify-center pb-12 sm:pb-16 border-b border-[var(--foreground)]/15">
-          {/* Main Title */}
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-[var(--foreground)]">
-            Luke Shawket
-          </h1>
+      <section className="space-y-4 text-lg leading-relaxed">
+        <h1 className="text-3xl font-semibold tracking-tight">Luke Shawket</h1>
+        <p>Welcome to my website! This is where I write and share my projects.</p>
+        <p>
+          I&apos;m a data professional with an interest in data, machine learning and general
+          programming, and I like making small video games. You can read more{" "}
+          <TextLink href="/about">about me</TextLink>.
+        </p>
+      </section>
 
-          {/* Editorial Paragraphs using Default Sans Font */}
-          <div className="mt-6 w-full text-lg sm:text-xl text-[var(--foreground)]/80 leading-relaxed space-y-4">
-            <p>
-              Welcome to my website!
-              This is where I write and share my projects.
-            </p>
-            <p>
-              I'm a data professional with an interest in data, machine learning and general programming.{" "}
-              <Link
-                href="/about"
-                className="underline decoration-[var(--foreground)]/30 underline-offset-4 hover:decoration-[var(--foreground)] transition-colors"
-              >
-                Read more about me.
-              </Link>
-            </p>
-            <p>
-              Building video games has always been a big passion of mine.{" "}
-              <Link
-                href="https://pixelluke.itch.io/leap-lad-html"
-                className="underline decoration-[var(--foreground)]/30 underline-offset-4 hover:decoration-[var(--foreground)] transition-colors"
-              >
-                Check out a playable demo →
-              </Link>
-            </p>
-          </div>
+      <section className="mt-20">
+        <h2 className="text-xl font-semibold">Things you can use</h2>
 
-          {/* Key Highlights */}
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-[var(--foreground)]/75">
-            <span>• Business Systems Analyst</span>
-            <span>• Python, SQL, C#, JavaScript, C++ &amp; HTML, CSS</span>
-            <span>• B.S. Public Administration</span>
-          </div>
-
-          {/* Full-Width Subscribe Component */}
-          <Subscribe />
-        </section>
-
-        {/* FEATURED PRODUCT */}
-        <section className="py-12 border-b border-[var(--foreground)]/15">
-          <div className="flex items-end justify-between">
-            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--foreground)]">
-              Things You Can Use
-            </h2>
-            <Link
-              href="/products"
-              className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--foreground)] underline underline-offset-4 hover:opacity-70"
-            >
-              <span>All products</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
-          <div className="mt-8">
-            <ProductCard product={featuredProduct} />
-          </div>
-        </section>
-
-        {/* LATEST BLOGS SECTION (VERTICAL STACK) */}
-        <section className="py-12 border-b border-[var(--foreground)]/15">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--foreground)]">
-                Recent Blog Posts
-              </h2>
-            </div>
-            <Link
-              href="/blogs"
-              className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--foreground)] underline underline-offset-4 hover:opacity-70"
-            >
-              <span>Read all</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
-
-          <div className="mt-8 space-y-4">
-            {latestBlogs.length === 0 ? (
-              <p className="text-sm text-[var(--foreground)]/75">
-                No articles published yet.
-              </p>
-            ) : (
-              latestBlogs.map((blog) => (
+        <ul className="mt-5 space-y-8">
+          {products.map(({ name, description, primary, links, image }) => (
+            <li key={name} className={`flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8 ${image ? "lg:-mr-32" : ""}`}>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-medium">{name}</h3>
+                <p className="mt-0.5 leading-relaxed text-ink/70">{description}</p>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+                  <TextLink href={primary.href} className={`font-medium ${LINK}`}>{primary.label}</TextLink>
+                  <TextLink href={links[0].href}>{links[0].label}</TextLink>
+                </p>
+              </div>
+              {/* Zoomed in on the query and its results, because the whole window is too small to read here */}
+              {image && (
                 <Link
-                  key={blog.slug}
-                  href={`/blogs/${blog.slug}`}
-                  className="group block rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-6 transition-all duration-200 hover:border-[var(--foreground)]/40 hover:bg-[var(--foreground)]/[0.05]"
+                  href="/products"
+                  aria-label={`See more of ${name}`}
+                  className="relative block aspect-[4/3] shrink-0 overflow-hidden rounded-lg ring-1 ring-ink/10 sm:mt-1.5 sm:w-72 lg:w-96"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {blog.tags && blog.tags.length > 0 ? (
-                        blog.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="inline-flex items-center gap-1 rounded-md bg-[var(--foreground)]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)]/80"
-                          >
-                            <Tag className="h-2.5 w-2.5" />{tag}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="font-mono text-xs font-semibold text-[var(--foreground)]/70">
-                          {blog.category}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="font-mono text-xs text-[var(--foreground)]/75">
-                      <time>{blog.date}</time>
-                    </div>
-                  </div>
-
-                  <h3 className="mt-2.5 text-lg font-bold text-[var(--foreground)] transition-colors group-hover:underline">
-                    {blog.title}
-                  </h3>
-                  
-                  {blog.snippet && (
-                    <p className="mt-1.5 text-sm text-[var(--foreground)]/70 leading-relaxed line-clamp-2">
-                      {blog.snippet}
-                    </p>
-                  )}
+                  {(["light", "dark"] as const).map((theme) => (
+                    <Image
+                      key={theme}
+                      src={image[theme]}
+                      alt={image.alt}
+                      width={image.width}
+                      height={image.height}
+                      sizes="683px"
+                      className={`absolute top-[-20.2%] left-[-42.4%] h-auto w-[177.8%] max-w-none ${theme === "light" ? "dark:hidden" : "hidden dark:block"}`}
+                    />
+                  ))}
                 </Link>
-              ))
-            )}
-          </div>
-        </section>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6"><TextLink href="/products">All products</TextLink></p>
+      </section>
 
-        {/* LATEST PROJECTS SECTION (VERTICAL STACK MATCHING POSTS) */}
-        <section className="py-12">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--foreground)]">
-                Latest Repositories
-              </h2>
-            </div>
-            <a
-              href="https://github.com/LukeShawket"
-              target="_blank"
-              rel="noreferrer"
-              className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--foreground)] underline underline-offset-4 hover:opacity-70"
-            >
-              <span>View all</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-          </div>
+      <section className="mt-20">
+        <h2 className="text-xl font-semibold">Recent posts</h2>
+        {posts.length === 0 && <p className="mt-3 text-ink/70">No articles to show right now.</p>}
+        <ul className="mt-3">
+          {posts.map((post) => (
+            <Row key={post.slug} href={`/blogs/${post.slug}`} title={post.title} note={post.date} text={post.snippet} />
+          ))}
+        </ul>
+        <p className="mt-3"><TextLink href="/blogs">All posts</TextLink></p>
+      </section>
 
-          <div className="mt-8 space-y-4">
-            {latestProjects.length === 0 ? (
-              <p className="text-sm text-[var(--foreground)]/75">
-                No repositories found.
-              </p>
-            ) : (
-              latestProjects.slice(0, 2).map((project) => (
-                <a
-                  key={project.slug}
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block rounded-2xl border border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.02] p-6 transition-all duration-200 hover:border-[var(--foreground)]/40 hover:bg-[var(--foreground)]/[0.05]"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--foreground)]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)]/80 w-fit">
-                      <Terminal className="h-3 w-3" />
-                      {project.category}
-                    </span>
+      <section className="mt-20">
+        <h2 className="text-xl font-semibold">Code</h2>
+        {repos.length === 0 && <p className="mt-3 text-ink/70">No repositories to show right now.</p>}
+        <ul className="mt-3">
+          {repos.map((repo) => (
+            <Row key={repo.slug} href={repo.url} title={repo.title} note={repo.language} text={repo.description} />
+          ))}
+        </ul>
+        <p className="mt-3"><TextLink href="https://github.com/LukeShawket">More on GitHub</TextLink></p>
+      </section>
 
-                    <div className="flex items-center gap-4 font-mono text-xs text-[var(--foreground)]/75">
-                      <span className="flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5" />
-                        {project.stars}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <GitFork className="h-3.5 w-3.5" />
-                        {project.forks}
-                      </span>
-                      <span>{project.language}</span>
-                    </div>
-                  </div>
-
-                  <h3 className="mt-2.5 text-lg font-bold text-[var(--foreground)] transition-colors group-hover:underline">
-                    {project.title}
-                  </h3>
-
-                  {project.description && (
-                    <p className="mt-1.5 text-sm text-[var(--foreground)]/70 leading-relaxed line-clamp-2">
-                      {project.description}
-                    </p>
-                  )}
-                </a>
-              ))
-            )}
-          </div>
-        </section>
-      </main>
+      <div className="mt-16">
+        <Subscribe />
+      </div>
     </div>
   );
 }

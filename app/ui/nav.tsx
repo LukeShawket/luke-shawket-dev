@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/app/ui/theme-toggle';
@@ -39,146 +39,65 @@ function FilledBox({ className = "w-6 h-6" }: { className?: string }) {
   );
 }
 
-interface SliderStyle {
-  left: number;
-  width: number;
-  top: number;
-  height: number;
-  opacity: number;
-  isInitial: boolean;
-  isVertical: boolean;
-}
+const LINKS = [
+  { name: 'Home', href: '/', icon: FilledHome },
+  { name: 'Products', href: '/products', icon: FilledBox },
+  { name: 'Blogs', href: '/blogs', icon: FilledBlog },
+  { name: 'About', href: '/about', icon: FilledUser },
+];
 
-let globalLastNavRect: { left: number; width: number; top: number; height: number; isVertical: boolean } | null = null;
-
+/** At the top of the page on small screens, and at the side from xl on. */
 export function Nav() {
   const pathname = usePathname();
+  // The link that was just clicked, so that the highlight moves before the next page has loaded
+  const [clicked, setClicked] = useState({ from: '', index: -1 });
+  const current = LINKS.findIndex(({ href }) => (href === '/' ? pathname === '/' : pathname.startsWith(href)));
+  const active = clicked.from === pathname ? clicked.index : current;
 
-  const navLinks = [
-    { name: 'Home', href: '/', icon: FilledHome, label: 'Home' },
-    { name: 'Products', href: '/products', icon: FilledBox, label: 'Products' },
-    { name: 'Blogs', href: '/blogs', icon: FilledBlog, label: 'Blogs' },
-    { name: 'About', href: '/about', icon: FilledUser, label: 'About' },
-  ];
-
-  const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-
-  const [sliderStyle, setSliderStyle] = useState<SliderStyle>(() => {
-    if (globalLastNavRect) {
-      return {
-        ...globalLastNavRect,
-        opacity: 1,
-        isInitial: false,
-      };
-    }
-    return { left: 0, width: 0, top: 0, height: 0, opacity: 0, isInitial: true, isVertical: false };
-  });
-
-  useLayoutEffect(() => {
-    const updatePosition = () => {
-      const isVertical = window.innerWidth >= 640;
-
-      const activeIndex = navLinks.findIndex((link) =>
-        link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
-      );
-
-      if (activeIndex !== -1 && navRefs.current[activeIndex]) {
-        const activeEl = navRefs.current[activeIndex];
-        if (activeEl) {
-          const targetLeft = activeEl.offsetLeft;
-          const targetWidth = activeEl.offsetWidth;
-          const targetTop = activeEl.offsetTop;
-          const targetHeight = activeEl.offsetHeight;
-
-          requestAnimationFrame(() => {
-            setSliderStyle({
-              left: targetLeft,
-              width: targetWidth,
-              top: targetTop,
-              height: targetHeight,
-              opacity: 1,
-              isInitial: false,
-              isVertical,
-            });
-          });
-
-          globalLastNavRect = {
-            left: targetLeft,
-            width: targetWidth,
-            top: targetTop,
-            height: targetHeight,
-            isVertical,
-          };
-        }
-      }
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    return () => window.removeEventListener('resize', updatePosition);
-  }, [pathname]);
+  // Where the highlight is, and which way it went to get there
+  const [blob, setBlob] = useState({ index: active, move: '' });
+  if (active !== -1 && active !== blob.index) {
+    setBlob({ index: active, move: blob.index === -1 ? '' : active > blob.index ? 'forward' : 'back' });
+  }
 
   return (
-    <aside className="fixed top-4 left-1/2 -translate-x-1/2 z-50 sm:top-1/2 sm:left-24 sm:translate-x-0 sm:-translate-y-1/2">
-      <div className="relative flex flex-row sm:flex-col items-center gap-2 rounded-full border border-[var(--foreground)]/10 bg-[var(--background)]/30 p-1.5 sm:p-2 shadow-lg backdrop-blur-md">
-        <nav className="relative flex flex-row sm:flex-col items-center gap-1 sm:gap-1.5" aria-label="Main Navigation">
+    <aside className="fixed top-4 left-1/2 z-50 -translate-x-1/2 xl:top-1/2 xl:left-24 xl:translate-x-0 xl:-translate-y-1/2">
+      <div className="flex items-center gap-1 rounded-2xl bg-paper/90 p-1 ring-1 ring-ink/10 backdrop-blur-md xl:flex-col xl:bg-transparent xl:ring-0 xl:backdrop-blur-none">
+        <nav aria-label="Main" className="relative flex gap-1 xl:flex-col">
           <span
-            className={`absolute rounded-full bg-[var(--foreground)] ${
-              sliderStyle.isInitial
-                ? 'transition-none'
-                : 'transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]'
-            }`}
-            style={{
-              ...(sliderStyle.isVertical
-                ? {
-                    top: `${sliderStyle.top}px`,
-                    height: `${sliderStyle.height}px`,
-                    left: 0,
-                    right: 0,
-                    width: 'auto',
-                  }
-                : {
-                    left: `${sliderStyle.left}px`,
-                    width: `${sliderStyle.width}px`,
-                    top: 0,
-                    bottom: 0,
-                    height: 'auto',
-                  }),
-              opacity: sliderStyle.opacity,
-            }}
+            aria-hidden="true"
+            data-move={blob.move}
+            className="nav-blob rounded-xl bg-ink/10"
+            style={{ '--index': Math.max(blob.index, 0), '--count': LINKS.length, opacity: active === -1 ? 0 : 1 } as CSSProperties}
           />
-
-          {navLinks.map((link, index) => {
-            const Icon = link.icon;
-            const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
-
+          {LINKS.map(({ name, href, icon: Icon }, index) => {
+            const isActive = index === active;
             return (
               <Link
-                key={link.name}
-                ref={(el) => {
-                  navRefs.current[index] = el;
-                }}
-                href={link.href}
-                title={link.name}
-                aria-label={link.label}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative z-10 flex h-10 w-12 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-colors duration-300 ${
-                  isActive
-                    ? 'text-[var(--background)]'
-                    : 'text-[var(--foreground)]/50 hover:text-[var(--foreground)]'
+                key={href}
+                href={href}
+                onNavigate={() => setClicked({ from: pathname, index })}
+                aria-label={name}
+                aria-current={index === current ? 'page' : undefined}
+                className={`group relative flex size-11 items-center justify-center rounded-xl transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ink ${
+                  isActive ? 'text-ink' : 'text-ink/55 hover:text-ink'
                 }`}
               >
-                <Icon className={`h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-200 ${isActive ? 'scale-105' : 'hover:scale-105'}`} />
+                <span className="transition-transform duration-300 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-hover:scale-112 group-active:scale-80 motion-reduce:transition-none">
+                  <Icon className={`size-5 ${isActive && blob.move ? 'nav-hop' : ''}`} />
+                </span>
+                {/* The name slides out beside the icon */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-full ml-2 hidden origin-left -translate-x-2 scale-90 text-sm text-ink/70 opacity-0 transition duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none xl:block"
+                >
+                  {name}
+                </span>
               </Link>
             );
           })}
         </nav>
-
-        <div className="h-5 w-[1px] sm:h-[1px] sm:w-5 bg-[var(--foreground)]/20 my-0 sm:my-0.5 mx-0.5 sm:mx-0" />
-
-        <div className="p-0.5 text-[var(--foreground)]/70 hover:text-[var(--foreground)]">
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
     </aside>
   );

@@ -1,66 +1,36 @@
-// components/theme-toggle.tsx
 'use client';
 
+import { useState } from 'react';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const [used, setUsed] = useState(false); // the icon only turns after a click, not when the page loads
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div className="h-8 w-8" />;
-  }
-
-  const isDark = resolvedTheme === 'dark';
-
-  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const nextTheme = isDark ? 'light' : 'dark';
-
-    // Native CSS View Transition API check
-    if (
-      typeof document !== 'undefined' &&
-      'startViewTransition' in document &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      // Trigger smooth root layout transition
-      document.startViewTransition(() => {
-        setTheme(nextTheme);
-      });
+  const toggleTheme = () => {
+    const change = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+    setUsed(true);
+    if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(change); // fades the whole page over
     } else {
-      setTheme(nextTheme);
+      change();
     }
   };
 
+  const turn = used ? 'nav-turn' : '';
+
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="group relative flex h-8 w-8 items-center justify-center rounded-full text-[var(--foreground)]/70 transition-all hover:bg-[var(--foreground)]/10 hover:text-[var(--foreground)] active:scale-90"
-      aria-label="Toggle theme"
+      aria-label="Switch between light and dark"
+      className="group flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink/55 transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
     >
-      <div className="relative flex h-4 w-4 items-center justify-center">
-        {/* Sun Icon */}
-        <Sun
-          className={`absolute h-4 w-4 transition-all duration-500 ease-out ${
-            isDark
-              ? 'rotate-0 scale-100 opacity-100'
-              : '-rotate-90 scale-0 opacity-0'
-          }`}
-        />
-        {/* Moon Icon */}
-        <Moon
-          className={`absolute h-4 w-4 transition-all duration-500 ease-out ${
-            isDark
-              ? 'rotate-90 scale-0 opacity-0'
-              : 'rotate-0 scale-100 opacity-100'
-          }`}
-        />
-      </div>
+      <span className="transition-transform duration-300 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-hover:scale-112 group-active:scale-80 motion-reduce:transition-none">
+        <Sun className={`hidden size-[18px] dark:block ${turn}`} />
+        <Moon className={`size-[18px] dark:hidden ${turn}`} />
+      </span>
     </button>
   );
 }

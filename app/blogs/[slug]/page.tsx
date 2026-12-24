@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { ArrowLeft, Calendar, Tag } from "lucide-react";
-import { Nav } from "@/app/ui/nav";
+import { ArrowLeft } from "lucide-react";
 import { JsonLd } from "@/app/ui/json-ld";
 import { SITE_URL, isoDate } from "@/app/lib/site";
 import { getAllPosts, getPostBySlug, slugify } from "@/app/lib/posts";
@@ -44,13 +43,13 @@ export const dynamicParams = true;
 const mdxComponents = {
   h2: (props: any) => (
     <h2
-      className="mt-12 mb-6 text-2xl font-bold tracking-tight text-[var(--foreground)] border-b border-[var(--foreground)]/10 pb-3"
+      className="mt-12 mb-6 text-2xl font-semibold tracking-tight"
       {...props}
     />
   ),
   h3: (props: any) => (
     <h3
-      className="mt-8 mb-4 text-xl font-bold tracking-tight text-[var(--foreground)]"
+      className="mt-8 mb-4 text-xl font-semibold tracking-tight"
       {...props}
     />
   ),
@@ -69,7 +68,7 @@ const mdxComponents = {
   li: (props: any) => <li className="pl-1" {...props} />,
   blockquote: (props: any) => (
     <blockquote
-      className="my-8 border-l-4 border-[var(--foreground)] bg-[var(--foreground)]/[0.03] px-6 py-4 rounded-r-2xl italic text-lg text-[var(--foreground)]/90"
+      className="my-8 border-l-2 border-ink/25 pl-6 italic text-lg text-[var(--foreground)]/90"
       {...props}
     />
   ),
@@ -86,7 +85,7 @@ const mdxComponents = {
     return <code {...props} />;
   },
   pre: (props: any) => (
-    <div className="my-8 overflow-hidden rounded-2xl border border-[var(--foreground)]/10 bg-[var(--foreground)]/[0.03] shadow-sm">
+    <div className="my-8 overflow-hidden rounded-lg bg-ink/5">
       <pre className="p-5 font-mono text-sm overflow-x-auto leading-relaxed" {...props} />
     </div>
   ),
@@ -100,7 +99,7 @@ const mdxComponents = {
     />
   ),
   img: ({ className, alt, src, ...props }: any) => (
-    <span className="my-8 block overflow-hidden rounded-2xl border border-[var(--foreground)]/10">
+    <span className="my-8 block overflow-hidden rounded-lg">
       <img
         src={src}
         alt={alt || "Blog content image"}
@@ -136,8 +135,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   const url = `${SITE_URL}/blogs/${post.slug}`;
 
   return (
-    <div className="relative min-h-screen selection:bg-[var(--foreground)] selection:text-[var(--background)]">
-      <Nav />
+    <div className="mx-auto max-w-3xl px-2 pt-8 pb-20 sm:px-6 sm:pt-10">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -165,70 +163,29 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         }}
       />
 
-      {/* Main Container */}
-      <main className="mx-auto max-w-3xl px-6 pt-10 pb-32">
-        {/* Back Link */}
-        <div className="mb-10">
-          <Link
-            href="/blogs"
-            className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]/75 transition-colors hover:text-[var(--foreground)]"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Back to all articles
-          </Link>
-        </div>
+      <Link
+        href="/blogs"
+        className="inline-flex items-center gap-2 text-ink/70 transition-colors hover:text-ink"
+      >
+        <ArrowLeft className="size-4" />
+        All posts
+      </Link>
 
-        {/* Article Header */}
-        <header className="space-y-6 pb-12 border-b border-[var(--foreground)]/10">
-          {/* Tags */}
-          <div className="flex flex-wrap items-center gap-2">
-            {post.tags && post.tags.length > 0 ? (
-              post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)]/10 px-3 py-1 font-mono text-xs font-semibold text-[var(--foreground)]/80"
-                >
-                  <Tag className="h-3 w-3" />
-                  {tag}
-                </span>
-              ))
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-[var(--foreground)]/10 px-3 py-1 font-mono text-xs font-semibold text-[var(--foreground)]/80">
-                {post.category}
-              </span>
-            )}
-          </div>
+      <header className="mt-10">
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight">{post.title}</h1>
+        {post.snippet && <p className="mt-3 text-lg leading-relaxed text-ink/80">{post.snippet}</p>}
+        <p className="mt-3 text-sm text-ink/70">
+          {post.date} · {post.tags.join(", ") || post.category}
+        </p>
+      </header>
 
-          {/* Title */}
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl sm:leading-[1.15] text-[var(--foreground)]">
-            {post.title}
-          </h1>
-
-          {/* Date Metadata */}
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]/75 pt-2">
-            <Calendar className="h-4 w-4 text-[var(--foreground)]/70" />
-            <span>{post.date}</span>
-          </div>
-
-          {/* Snippet / Subtitle */}
-          {post.snippet && (
-            <p className="mt-4 text-xl text-[var(--foreground)]/70 leading-relaxed font-normal">
-              {post.snippet}
-            </p>
-          )}
-        </header>
-
-        {/* Content Body */}
-        <article className="pt-10">
-          {post.content ? (
-            <MDXRemote source={post.content} components={mdxComponents} />
-          ) : (
-            <p className="text-sm text-[var(--foreground)]/75">
-              No content available for this article.
-            </p>
-          )}
-        </article>
-      </main>
+      <article className="pt-10">
+        {post.content ? (
+          <MDXRemote source={post.content} components={mdxComponents} />
+        ) : (
+          <p className="text-ink/70">No content available for this article.</p>
+        )}
+      </article>
     </div>
   );
 }
