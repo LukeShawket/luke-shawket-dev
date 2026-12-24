@@ -37,7 +37,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="mx-auto max-w-5xl px-6 py-16 border-t border-[var(--foreground)]/10">
+    <footer className="mx-auto max-w-5xl px-6 py-16 sm:px-20 xl:px-6 border-t border-[var(--foreground)]/10">
       <div className="flex flex-col items-center justify-center gap-8 text-center">
         {/* The main pages as text, for people and for search engines */}
         <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -45,7 +45,7 @@ export function Footer() {
             { name: "Home", href: "/" },
             { name: "Blogs", href: "/blogs" },
             { name: "About", href: "/about" },
-            { name: "Products", href: "/products" },
+            { name: "Things I made", href: "/products" },
           ].map((page) => (
             <Link key={page.href} href={page.href} className="underline-offset-4 hover:underline">
               {page.name}

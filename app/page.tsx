@@ -82,20 +82,22 @@ export default async function Home() {
         <h2 className="text-xl font-semibold">Things you can use</h2>
 
         <ul className="mt-6 space-y-8">
-          {products.map(({ name, icon, tagline, primary }) => (
-            <li key={name} className="flex items-center gap-5">
+          {products.map(({ name, icon, tagline, description, facts, primary }) => (
+            <li key={name} className="flex items-start gap-5">
               <Image src={icon} alt="" width={64} height={64} className="size-16 shrink-0 rounded-[22%]" />
               <div className="min-w-0">
                 <h3 className="font-medium">{name}</h3>
                 <p className="text-ink/70">{tagline}</p>
-                <p className="mt-1">
+                <p className="mt-3 leading-relaxed text-ink/80">{description}</p>
+                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                   <TextLink href={primary.href} className={`font-medium ${LINK}`}>{primary.label}</TextLink>
+                  <TextLink href="/products">More about {name}</TextLink>
                 </p>
+                <p className="mt-3 text-sm text-ink/70">{facts}</p>
               </div>
             </li>
           ))}
         </ul>
-        <p className="mt-6"><TextLink href="/products">All products</TextLink></p>
       </section>
 
       <section className="mt-20">

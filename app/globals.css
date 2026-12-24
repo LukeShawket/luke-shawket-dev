@@ -39,10 +39,13 @@ body {
   --back: 0.55s cubic-bezier(0.5, 1.3, 0.4, 1) 0.07s;
   position: absolute;
   inset: 0 var(--end) 0 var(--start);
-  transition: left var(--back), right var(--front), opacity 0.2s;
+  transition: left var(--back), right var(--front), top var(--back), bottom var(--front), opacity 0.2s;
 }
 .nav-blob[data-move="back"] {
-  transition: left var(--front), right var(--back), opacity 0.2s;
+  transition: left var(--front), right var(--back), top var(--front), bottom var(--back), opacity 0.2s;
+}
+@media (width >= 40rem) {
+  .nav-blob { inset: var(--start) 0 var(--end) 0; }
 }
 
 .nav-hop { animation: nav-hop 0.6s 0.08s ease-out; }
@@ -56,7 +59,7 @@ body {
 }
 
 @keyframes nav-turn {
-  from { transform: rotate(-120deg) scale(0.3); }
+  from { transform: perspective(60px) rotateY(-90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -64,27 +67,37 @@ body {
   .nav-hop, .nav-turn { animation: none; }
 }
 
-/* Smooth View Transitions for theme switching */
+/* Switching the theme turns the page like a book, with the spine at the left edge.
+   To dark, the old page lifts and turns away; to light, the new page turns back over it. */
+::view-transition-image-pair(root) { isolation: auto; }
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: left center;
 }
 
-::view-transition-old(root) {
-  animation: 0.4s ease-out both fade-out;
+.dark::view-transition-old(root) {
+  z-index: 1;
+  animation: page-turn 0.9s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.dark::view-transition-new(root) { animation: page-under 0.9s ease-out both; }
+
+:root:not(.dark)::view-transition-new(root) {
+  z-index: 1;
+  animation: page-turn 0.9s cubic-bezier(0.65, 0, 0.55, 0.95) both reverse;
+}
+:root:not(.dark)::view-transition-old(root) { animation: page-under 0.9s ease-out both reverse; }
+
+/* The perspective is wider than the page, so the turning edge never reaches the viewer */
+@keyframes page-turn {
+  from { transform: perspective(250vw) rotateY(0deg); filter: brightness(1); }
+  to { transform: perspective(250vw) rotateY(-90deg); filter: brightness(0.7); }
 }
 
-::view-transition-new(root) {
-  animation: 0.4s ease-in both fade-in;
-}
-
-@keyframes fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* The page below lies in the shadow of the turning one */
+@keyframes page-under {
+  from { filter: brightness(0.6); }
+  to { filter: brightness(1); }
 }

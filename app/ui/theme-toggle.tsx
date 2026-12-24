@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
 
@@ -9,10 +10,13 @@ export function ThemeToggle() {
   const [used, setUsed] = useState(false); // the icon only turns after a click, not when the page loads
 
   const toggleTheme = () => {
-    const change = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-    setUsed(true);
+    const change = () => {
+      setUsed(true);
+      setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+    };
     if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(change); // fades the whole page over
+      // Turns the page like a book, see globals.css
+      document.startViewTransition(() => flushSync(change));
     } else {
       change();
     }

@@ -69,14 +69,5 @@ export async function getProducts(): Promise<Product[]> {
         height: 800,
       },
     },
-    {
-      name: "Leap Lad",
-      icon: "/products/leap-lad-icon.png",
-      tagline: "A game you can play right in your browser.",
-      description: "One of the games I made, playable on itch.io. Nothing to install.",
-      facts: "Runs in the browser. Free.",
-      primary: { label: "Play Leap Lad", href: "https://pixelluke.itch.io/leap-lad-html" },
-      links: [{ label: "More of my games", href: "https://pixelluke.itch.io/" }],
-    },
   ];
 }

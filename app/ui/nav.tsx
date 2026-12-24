@@ -41,12 +41,13 @@ function FilledBox({ className = "w-6 h-6" }: { className?: string }) {
 
 const LINKS = [
   { name: 'Home', href: '/', icon: FilledHome },
-  { name: 'Products', href: '/products', icon: FilledBox },
+  { name: 'Things I made', href: '/products', icon: FilledBox },
   { name: 'Blogs', href: '/blogs', icon: FilledBlog },
   { name: 'About', href: '/about', icon: FilledUser },
 ];
 
-/** Floats at the top of the page. */
+/** At the top of the page on phones, where it scrolls away so that no text runs behind it.
+    From sm on it stays at the left side. */
 export function Nav() {
   const pathname = usePathname();
   // The link that was just clicked, so that the highlight moves before the next page has loaded
@@ -61,9 +62,9 @@ export function Nav() {
   }
 
   return (
-    <aside className="fixed top-4 left-1/2 z-50 -translate-x-1/2">
-      <div className="flex items-center gap-1 rounded-2xl bg-paper/90 p-1 ring-1 ring-ink/10 backdrop-blur-md">
-        <nav aria-label="Main" className="relative flex gap-1">
+    <aside className="absolute top-4 left-1/2 z-50 -translate-x-1/2 sm:fixed sm:top-1/2 sm:left-4 sm:translate-x-0 sm:-translate-y-1/2 xl:left-24">
+      <div className="flex items-center gap-1 p-1 sm:flex-col">
+        <nav aria-label="Main" className="relative flex gap-1 sm:flex-col">
           <span
             aria-hidden="true"
             data-move={blob.move}
@@ -86,10 +87,10 @@ export function Nav() {
                 <span className="transition-transform duration-300 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-hover:scale-112 group-active:scale-80 motion-reduce:transition-none">
                   <Icon className={`size-5 ${isActive && blob.move ? 'nav-hop' : ''}`} />
                 </span>
-                {/* The name drops down below the icon */}
+                {/* The name slides out beside the icon */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-full left-1/2 mt-2 hidden origin-top -translate-x-1/2 -translate-y-2 scale-90 rounded-lg bg-paper/90 px-2 py-0.5 text-sm text-ink/70 opacity-0 transition duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none md:block"
+                  className="pointer-events-none absolute left-full ml-2 hidden origin-left -translate-x-2 scale-90 whitespace-nowrap rounded-lg bg-paper/90 px-2 py-0.5 text-sm text-ink/70 opacity-0 transition duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none sm:block"
                 >
                   {name}
                 </span>

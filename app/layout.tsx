@@ -53,9 +53,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Nav />
-          <div className="flex-1 w-full max-w-full overflow-x-hidden">
-            {/* pt-20 gives room for the floating nav */}
-            <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-20">
+          <div className="flex-1 w-full max-w-full overflow-x-hidden sm:pl-20 xl:pl-0">
+            {/* The padding gives room for the nav: above on phones, beside from sm on, and from xl on there is room anyway */}
+            <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-20 sm:pt-0">
               {children}
             </main>
           </div>
