@@ -48,9 +48,9 @@ export async function getProducts(): Promise<Product[]> {
   return [
     {
       name: "Retlik",
-      tagline: "Turn your Python scripts into tools your team can click.",
+      tagline: "Query your files like a database.",
       description:
-        "A free desktop app for messy data files. Drop in a folder of CSV, Excel, JSON or Parquet files, join them with SQL, clean them with 14 built-in tools, or add your own tools as small Python plugins.",
+        "A free desktop app for working with data. Open CSV, Excel, JSON and Parquet files as tables, clean them with 14 built-in tools, query them with SQL and connect to your live databases. No coding needed, and you can add your own tools as plugins.",
       facts: `${retlik.version ? `Version ${retlik.version} for` : "For"} 64-bit Windows 10 and 11. Free and open source.`,
       primary: { label: "Download for Windows", href: retlik.href },
       links: [
