@@ -26,6 +26,15 @@ export function Footer() {
       ),
     },
     {
+      name: "YouTube",
+      href: "https://www.youtube.com/@lukeshawket",
+      icon: (
+        <svg className="h-5 w-5 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" aria-hidden="true">
+          <path fillRule="evenodd" clipRule="evenodd" d="M5 4.5h14a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5H5A3.5 3.5 0 0 1 1.5 16V8A3.5 3.5 0 0 1 5 4.5zM10 8.5v7l6-3.5-6-3.5z" />
+        </svg>
+      ),
+    },
+    {
       name: "itch.io",
       href: "https://pixelluke.itch.io/",
       icon: (

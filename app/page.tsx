@@ -62,6 +62,7 @@ export default async function Home() {
                 "https://github.com/LukeShawket",
                 "https://www.linkedin.com/in/lukeshawket",
                 "https://pixelluke.itch.io/",
+                "https://www.youtube.com/@lukeshawket",
               ],
             },
           ],
@@ -69,7 +70,10 @@ export default async function Home() {
       />
 
       <section className="space-y-4 text-lg leading-relaxed">
-        <h1 className="text-3xl font-semibold tracking-tight">Luke Shawket</h1>
+        <div className="flex items-center gap-5">
+          <Image src="/wolf.png" alt="" width={80} height={80} unoptimized loading="eager" className="size-20 shrink-0 rounded-full" />
+          <h1 className="text-3xl font-semibold tracking-tight">Luke Shawket</h1>
+        </div>
         <p>Welcome to my website! This is where I write and share my projects.</p>
         <p>
           I&apos;m a data professional with an interest in data, machine learning and general
